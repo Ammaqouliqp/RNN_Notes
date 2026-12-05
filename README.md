@@ -1,4 +1,6 @@
-# RNN Notes
+# RNN Music Sequence Learning
+
+[![Tests](https://github.com/Ammaqouliqp/rnn-music-sequence-learning/actions/workflows/tests.yml/badge.svg)](https://github.com/Ammaqouliqp/rnn-music-sequence-learning/actions/workflows/tests.yml)
 
 An educational PyTorch experiment that learns next-note prediction from five short sequences of natural notes (A–G). It is not a general-purpose music generation model.
 
@@ -13,3 +15,8 @@ Use Python 3.10+ and a virtual environment. Install PyTorch for your platform an
 Playback is optional for training. Install `simpleaudio` separately if needed; it may require native audio build dependencies.
 
 The dataset is intentionally tiny; generated notes are illustrative and may repeat.
+
+
+## Continuous integration
+
+GitHub Actions runs the forward-pass and one-epoch training smoke tests on CPU with Python 3.11 and 3.12. Audio playback is not tested in CI. The small dataset is a learning example, not a benchmark of musical quality.
