@@ -2,35 +2,37 @@ import torch
 import torch.nn as nn
 from model import RNNMusicModel
 
-notes = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+notes = list("ABCDEFG")
 note_to_idx = {note: i for i, note in enumerate(notes)}
-
 training_sequences = [
-    ['C', 'D', 'E', 'E', 'G'],
-    ['A', 'B', 'C', 'B', 'E'],
-    ['G', 'F', 'E', 'A', 'C'],
-    ['C', 'E', 'B', 'C', 'D'],
-    ['B', 'A', 'B', 'F', 'G'],
+    list("CDEEG"), list("ABCBE"), list("GFEAC"),
+    list("CEBCD"), list("BABFG"),
 ]
-training_data = [torch.tensor([note_to_idx[n] for n in seq], dtype=torch.long) for seq in training_sequences]
 
-def train_model():
-    model = RNNMusicModel(input_size=7, hidden_size=32, output_size=7)
+
+def train_model(epochs=100, seed=42):
+    torch.manual_seed(seed)
+    model = RNNMusicModel(7, 32, 7)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
     criterion = nn.CrossEntropyLoss()
-
-    for epoch in range(100):
-        total_loss = 0
-        for seq in training_data:
-            optimizer.zero_grad()
-            input_seq = seq[:-1].unsqueeze(0)
-            target = seq[1:]
+    for epoch in range(epochs):
+        total_loss = 0.0
+        for seq in training_sequences:
+            encoded = [note_to_idx[n] for n in seq]
             hidden = model.init_hidden()
-            output, _ = model(input_seq, hidden)
-            loss = criterion(output, target[-1].unsqueeze(0))
+            optimizer.zero_grad()
+            losses = []
+            for current, target in zip(encoded, encoded[1:]):
+                output, hidden = model(torch.tensor([[current]]), hidden)
+                losses.append(criterion(output, torch.tensor([target])))
+            loss = torch.stack(losses).mean()
             loss.backward()
             optimizer.step()
             total_loss += loss.item()
         if (epoch + 1) % 20 == 0:
-            print(f"Epoch {epoch + 1}: Loss = {total_loss:.4f}")
+            print(f"Epoch {epoch + 1}: Loss = {total_loss / len(training_sequences):.4f}")
     return model
+
+
+if __name__ == "__main__":
+    train_model()
